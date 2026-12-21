@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_printf.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ctrova <ctrova@student.42.fr>              +#+  +:+       +#+        */
+/*   By: claudia <claudia@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/18 16:11:44 by ctrova            #+#    #+#             */
-/*   Updated: 2026/12/21 16:51:09 by ctrova           ###   ########.fr       */
+/*   Updated: 2026/12/21 23:52:42 by claudia          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,12 +45,26 @@ static void	print_void(void *ptr)
 	unsigned_putlong_base(p, "0123456789abcdef");
 }
 
-static void	check_print(va_list *ap, char alpha)
+static int	s_type(const char *str)
+{
+	if (!str)
+	{
+		ft_putstr_fd("(nil)", 1);
+		return (0);
+	}
+	ft_putstr_fd(str, 1);
+	return (ft_strlen(str));
+}
+
+static int	check_print(va_list *ap, char alpha)
 {
 	if (alpha == 'c')
+	{
 		ft_putchr_fd((char)va_arg(*ap, int), 1);
+		return (1);
+	}
 	else if (alpha == 's')
-		ft_putstr_fd(va_arg(*ap, const char *), 1);
+		return (s_type(va_arg(*ap, const char *)));
 	else if (alpha == 'i' || alpha == 'd')
 		ft_putnbr_fd(va_arg(*ap, int), 1);
 	else if (alpha == 'x')
@@ -62,14 +76,17 @@ static void	check_print(va_list *ap, char alpha)
 	else if (alpha == 'p')
 		print_void(va_arg(*ap, void *));
 	else if (alpha == '%')
+	{
 		ft_putchar_fd('%', 1);
+		return (1);
+	}
 }
 
-static int	print_str(const char **toprint, int pos)
+static int	print_str(const char *toprint)
 {
 	int	i;
 
-	i = pos;
+	i = 0;
 	while (toprint[i] != '%' && toprint[i] != '\0')
 	{
 		ft_putchar_fd(toprint[i], 1);
@@ -78,12 +95,17 @@ static int	print_str(const char **toprint, int pos)
 	return (i);
 }
 
-static int	check_arg(char alpha, va_list *ap)
+static int	check_arg(char *var, va_list *ap)
 {
-	if (ft_strchr("cspdiuxX", alpha) || alpha == '%')
+	int	i;
+
+	i = 0;
+	if (var[i] == '%')
 	{
-		check_print(&ap, alpha);
-		return (1);
+		if (ft_strchr("cspdiuxX", var[i + 1]) || var[i + 1] == '%')
+		{
+			return (check_print(&ap, alpha));
+		}
 	}
 	return (0);
 }
@@ -92,26 +114,28 @@ int	ft_printf(const char *toprint, ...)
 {
 	va_list	ap;
 	int		i;
-	int		count;
-	int		extra_bytes;
+	int		total_bytes;
+	int		len;
 	
 	i = 0;
-	count = 0;
-	extra_bytes = 0;
+	total_bytes = 0;
 	if (!toprint)
 		return (0);
 	va_start(ap, toprint);
 	while (toprint[i] != '\0')
 	{
-		i = print_str(&toprint, i);
-		if (toprint[i] == '%')
+		len = print_str(&toprint[i]);
+		i += len;
+		total_bytes += len;
+		len = check_arg(&toprint[i], &ap);
+		if (len > 0)
 		{
-			count++;
-			if (check_arg(toprint[i + 1], &ap))
-				i += 2;
-			else
-				i++;
+			i += 2;
+			total_bytes += len;
 		}
+		else
+			i++;
 	}
-	return (i - count + extra_bytes);
+	va_end(ap);
+	return (total_bytes);
 }
