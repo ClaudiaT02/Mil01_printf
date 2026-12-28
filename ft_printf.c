@@ -6,56 +6,11 @@
 /*   By: claudia <claudia@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/18 16:11:44 by ctrova            #+#    #+#             */
-/*   Updated: 2026/12/26 19:09:34 by claudia          ###   ########.fr       */
+/*   Updated: 2026/12/28 19:20:10 by claudia          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ft_printf.h"
-
-static int	print_char(char c)
-{
-	ft_putchar_fd(c, 1);
-	return (1);
-}
-
-static int	print_str(const char *str)
-{
-	if (!str)
-		str = "(null)";
-	ft_putstr_fd((char *)str, 1);
-	return ((int)ft_strlen(str));
-}
-
-static int	print_nbase(unsigned long n, const char *base)
-{
-	size_t	n_base;
-	int		count;
-
-	n_base = ft_strlen(base);
-	count = 0;
-	if (n >= n_base)
-		count = print_nbase(n / n_base, base);
-	return (count + print_char(base[n % n_base]));
-}
-
-static int	print_int(int n)
-{
-	int	count;
-
-	if (n >= 0)
-		return (print_nbase(n, "0123456789"));
-	count = print_char('-');
-	count += print_nbase(-(unsigned long)n, "0123456789");
-	return (count);
-}
-
-static int	print_void(void *ptr)
-{
-	if (ptr == NULL)
-		return (print_str("(nil)"));
-	print_str("0x");
-	return (2 + print_nbase((unsigned long)ptr, "0123456789abcdef"));
-}
 
 //Checks the letter after % to determine its output
 static int	check_print(va_list *ap, char alpha)

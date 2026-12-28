@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_printf.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ctrova <ctrova@student.42.fr>              +#+  +:+       +#+        */
+/*   By: claudia <claudia@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/18 14:29:14 by ctrova            #+#    #+#             */
-/*   Updated: 2026/12/19 22:07:44 by ctrova           ###   ########.fr       */
+/*   Updated: 2026/12/28 19:25:08 by claudia          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,11 @@
 # include <stdarg.h>
 # include "libft.h"
 
-int		ft_printf(const char *, ...);
+int	ft_printf(const char *, ...);
+int	print_char(char c);
+int	print_str(const char *str);
+int	print_nbase(unsigned long n, const char *base);
+int	print_int(int n);
+int	print_void(void *ptr);
 
 #endif

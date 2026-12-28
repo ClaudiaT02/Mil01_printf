@@ -5,7 +5,7 @@ LIBFT = ${LIBFT_DIR}/libft.a
 CC = gcc
 CFLAGS = -Wall -Wextra -Werror -I ${LIBFT_DIR}
 
-SRCS = ft_printf.c
+SRCS = ft_printf.c ft_printf_utils.c
 OBJS = $(SRCS:.c=.o)
 
 all: $(NAME)
